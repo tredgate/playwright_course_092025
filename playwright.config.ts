@@ -1,6 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-// ahoj lidi!
-// toto vidíte online
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -19,18 +18,28 @@ export default defineConfig({
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 1 : 0,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: "html",
+  reporter: [["html"], ["line"]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  expect: {
+    timeout: 5 * 1000, // ? Nastavení časového limitu pro asserty (kontroly)
+  },
+  timeout: 1 * 60 * 1000, // ? Alternativní zápis timeoutů - pomocí násobku nám může zjednodušit čitelnost různých hodnot (5 * 60 * 1000 = 5 minut v ms vs. 300_000 nebo 1 * 60 * 60 * 1000 vs. 3_600_000)
+  globalTimeout: 1 * 60 * 60 * 1000, // ? Nastavení maximální doby běhu všech testů.
   use: {
+    actionTimeout: 5 * 1000, // ? Timeout akcí (například click nebo fill) - pokud není nastaven, použije se obecný timeout testu
+    navigationTimeout: 30 * 1000, // ? Timeout na page.goto() - jak dlouho se může načítat stránka, pokud není nastaveno, použije se obecný timeout
+
     /* Base URL to use in actions like `await page.goto('/')`. */
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: "on-first-retry",
+    trace: "retain-on-failure",
+    video: "off",
+    screenshot: "only-on-failure",
   },
 
   /* Configure projects for major browsers */
@@ -39,6 +48,17 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    // ? Vlastní projekt, kterým můžeme vytvářet specifické situace (rozlišení, typ testů, zabezpečení atd.)
+    // {
+    //   name: "low-res-chrome",
+    //   use: {
+    //     ...devices["Desktop Chrome"],
+    //     viewport: {
+    //       width: 800,
+    //       height: 600,
+    //     },
+    //   },
+    // },
 
     {
       name: "firefox",
@@ -53,12 +73,12 @@ export default defineConfig({
 
     /* Test against mobile viewports. */
     // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
+    //   name: "Mobile Chrome",
+    //   use: { ...devices["Pixel 5"] },
     // },
     // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
+    //   name: "Mobile Safari",
+    //   use: { ...devices["iPhone 12"] },
     // },
 
     /* Test against branded browsers. */

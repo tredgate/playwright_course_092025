@@ -19,17 +19,23 @@ test("selectOption - výběr z dropdown", async ({ page }) => {
   await page.locator("#gender").selectOption({ label: "Male" }); // ? Výběr z select prvku pomocí textu (labelu): <option>Male</option>
 });
 
-test("check - zakliknutí radio a checkboxů", async ({ page }) => {
-  await page.goto("https://tredgate.com/webtrain/registration.html");
+test(
+  "check - zakliknutí radio a checkboxů",
+  {
+    tag: "@githubactions",
+  },
+  async ({ page }) => {
+    await page.goto("https://tredgate.com/webtrain/registration.html");
 
-  // * Radio button (můžu zakliknout, nemůžu odkliknout)
-  await page.locator("#contact-phone").check();
+    // * Radio button (můžu zakliknout, nemůžu odkliknout)
+    await page.locator("#contact-phone").check();
 
-  // * Checkbox button (můžu zakliknout, můžu odkliknout)
-  await page.locator("#interests-sports").check();
-  await page.locator("#interests-travel").check();
-  await page.locator("#interests-travel").uncheck(); // ? Odkliknutí checkboxu
-});
+    // * Checkbox button (můžu zakliknout, můžu odkliknout)
+    await page.locator("#interests-sports").check();
+    await page.locator("#interests-travel").check();
+    await page.locator("#interests-travel").uncheck(); // ? Odkliknutí checkboxu
+  }
+);
 
 test("Date - vyplnění pole s datumem", async ({ page }) => {
   await page.goto("https://tredgate.com/webtrain/registration.html");
